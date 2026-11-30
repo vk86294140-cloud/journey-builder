@@ -28,7 +28,7 @@ describe('the API adapter', () => {
       ['a', 'b'].map(id => ({
         id,
         name: `Form ${id.toUpperCase()}`,
-        fields: [{ id: 'email', label: 'Email' }, { id: 'dynamic_object', label: 'dynamic_object' }],
+        fields: [{ id: 'email', label: 'Email' }, { id: 'dynamic_object', label: 'Dynamic object' }],
       })),
     )
     const dependencies = getDependencies('b', indexIncomingEdges(journey.edges))

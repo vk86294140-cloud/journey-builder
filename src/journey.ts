@@ -55,7 +55,8 @@ export function parseJourney(payload: unknown): Journey {
       const field = record(value)
       // A button has no answer to prefill or use as a source.
       if (field.avantos_type === 'button') return []
-      const label = typeof field.title === 'string' && field.title.trim() ? field.title : fieldId
+      const fallbackLabel = fieldId.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase())
+      const label = typeof field.title === 'string' && field.title.trim() ? field.title : fallbackLabel
       return [{ id: fieldId, label }]
     })
     definitions.set(id, fields)

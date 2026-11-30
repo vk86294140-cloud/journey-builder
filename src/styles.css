@@ -8,7 +8,7 @@
 }
 body { margin: 0; }
 h1, h2, h3, p { margin: 0; }
-button, select { font: inherit; }
+button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid #2859d0; outline-offset: 3px; }
@@ -64,7 +64,10 @@ dialog {
 dialog::backdrop { background: #13234473; }
 dialog h2 { margin-bottom: 18px; font-size: 1.35rem; overflow-wrap: anywhere; }
 dialog label { display: block; margin-bottom: 6px; font-weight: 600; }
-dialog select { width: 100%; padding: 9px; border: 1px solid #b7c4da; border-radius: 7px; color: inherit; background: #fff; }
+dialog input, dialog select { width: 100%; padding: 9px; border: 1px solid #b7c4da; border-radius: 7px; color: inherit; background: #fff; }
+dialog input { margin-bottom: 12px; }
+dialog select:disabled { color: #56647a; background: #f6f7fb; }
+.search-empty { margin-top: 8px; color: #56647a; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 @media (max-width: 680px) {
   .shell { padding: 24px 14px; }

@@ -22,7 +22,7 @@ Use Git, Node.js 22.12+ on the Node 22 release line or Node.js 24+, and npm. Por
    npm run dev
    ```
 
-3. Open [http://localhost:5173](http://localhost:5173). Select **Form F**, choose a source for **Email**, and look for **Form D** and **Form E** under Direct dependencies and **Form A**, **Form B**, and **Form C** under Transitive dependencies. Choose **Form A → Email**, apply it, then use **×** to clear it. To leave a previous mapping intact, choose **Cancel** or press Escape.
+3. Open [http://localhost:5173](http://localhost:5173). Select **Form F**, choose a source for **Email**, and look for **Form D** and **Form E** under Direct dependencies and **Form A**, **Form B**, and **Form C** under Transitive dependencies. Search for `form a email`, choose **Form A → Email**, apply it, then use **×** to clear it. To leave a previous mapping intact, choose **Cancel** or press Escape.
 
 The default request is `GET /api/v1/1/actions/blueprints/bp_01jk766tckfwx84xjcxazggzyc/graph` on port 3000. The adapter joins each journey form node to the field schema referenced by its component ID. Mappings are stored by journey node and field, so nodes sharing the same definition can be configured independently. A refresh resets edits. The supplied mock exposes a graph read endpoint, and the editor stores source references in memory.
 
@@ -75,6 +75,6 @@ npm run test:e2e
 Keep the official mock server running on port 3000 for browser tests. Playwright starts a preview of the production build on port 4173. Run with the default application configuration for the full suite.
 
 - **Vitest** checks API parsing, shared form definitions, dependency traversal, duplicate paths, every combination of built-in sources, a fourth provider, and independent mapping updates.
-- **Playwright** checks the live mock response and the complete mapping flow. It also checks keyboard dismissal, focus restoration, error recovery, malformed responses, empty journeys, and narrow layouts. API fault tests substitute only the response needed for the scenario.
+- **Playwright** checks the live mock response and the complete mapping flow. It also checks source search, keyboard dismissal, focus restoration, error recovery, malformed responses, empty journeys, and narrow layouts. API fault tests substitute only the response needed for the scenario.
 
-The architecture and test cases above document the decisions to review and reproduce in a walkthrough.
+This project was built independently. A later review of the optional Avantos starter confirmed the mock API behavior and inspired the source search.

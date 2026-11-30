@@ -10,12 +10,21 @@ export function SourceDialog({ field, groups, current, onApply, onClose }: {
   onClose: () => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const available = groups.filter(group => group.options.length > 0)
-  const choices = new Map(available.flatMap(group => group.options.map(option => {
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(current ? JSON.stringify(current) : '')
+  const search = query.trim().toLowerCase().replace(/\s+/g, ' ')
+  const hasSources = groups.some(group => group.options.length > 0)
+  const visibleGroups = groups.map(group => ({
+    ...group,
+    options: group.options.filter(option => {
+      const text = `${option.origin} ${option.field}`.toLowerCase()
+      return text.includes(search)
+    }),
+  })).filter(group => group.options.length > 0)
+  const choices = new Map(visibleGroups.flatMap(group => group.options.map(option => {
     const ref = { providerId: group.id, optionId: option.id }
     return [JSON.stringify(ref), ref] as const
   })))
-  const [selected, setSelected] = useState(current ? JSON.stringify(current) : '')
   const choice = choices.get(selected)
 
   useEffect(() => {
@@ -40,13 +49,19 @@ export function SourceDialog({ field, groups, current, onApply, onClose }: {
         onClose()
       }}>
         <h2 id="source-title">Prefill {field.label}</h2>
-        {available.length > 0 ? (
+        {hasSources ? (
           <>
+            <label htmlFor="source-search">Search sources</label>
+            <input id="source-search" type="search" value={query} autoFocus
+              onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter') event.preventDefault()
+              }} />
             <label htmlFor="source-select">Data source</label>
             <select id="source-select" value={choice ? selected : ''}
-              onChange={event => setSelected(event.target.value)} autoFocus>
+              onChange={event => setSelected(event.target.value)} disabled={visibleGroups.length === 0}>
               <option value="">Select a source field</option>
-              {available.map(group => (
+              {visibleGroups.map(group => (
                 <optgroup label={group.label} key={group.id}>
                   {group.options.map(option => {
                     const value = JSON.stringify({ providerId: group.id, optionId: option.id })
@@ -55,6 +70,7 @@ export function SourceDialog({ field, groups, current, onApply, onClose }: {
                 </optgroup>
               ))}
             </select>
+            {visibleGroups.length === 0 && <p className="search-empty" role="status">No sources match your search.</p>}
           </>
         ) : <p role="status">No prefill sources are available for this form.</p>}
         <div className="dialog-actions">

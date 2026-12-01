@@ -4,3 +4,6 @@ playwright-report/
 test-results/
 .env.local
 .env.*.local
+
+# The mock server is cloned by hand when running locally; never part of this repo.
+frontendchallengeserver/

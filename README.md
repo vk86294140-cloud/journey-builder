@@ -1,5 +1,7 @@
 # Journey Builder
 
+[![CI](https://github.com/vk86294140-cloud/journey-builder/actions/workflows/ci.yml/badge.svg)](https://github.com/vk86294140-cloud/journey-builder/actions/workflows/ci.yml)
+
 A React and TypeScript editor for configuring the source of a form field's prefilled value. Select a form, choose a source field, and apply, change, or clear the mapping.
 
 Written from scratch rather than from the supplied starter project. The differences between the two, and the reasons for them, are set out under [Relationship to the provided starter](#relationship-to-the-provided-starter).
@@ -59,7 +61,8 @@ When using an explicit source list, include `customer` and restart or rebuild. T
 ```
 src/api/         transport only: builds the request and hands the body to the domain
 src/domain/      pure functions: validate the payload, walk the graph, no React
-src/sources/     the extension point: provider registry and mapping storage
+src/sources/     the extension point: the provider registry and its contract
+src/mappings/    where a configured mapping is kept, and read back safely
 src/hooks/       useJourney, which owns the loading, error and ready states
 src/components/  App shell, form list, field list, and the source picker
 tests/           unit, component, and shared fixtures
@@ -76,7 +79,7 @@ Nothing in `src/domain` imports React, so the traversal and parsing rules are te
 | Find dependencies | `src/domain/journey.ts` | Indexes incoming edges and walks upstream with a visited set. A source reached on multiple paths appears once. When reachable both directly and indirectly, it appears under Direct dependencies. |
 | Generate choices | `src/sources/index.ts` | Providers produce one shared option shape. The picker renders the configured providers without knowing how each group was produced. |
 | Edit mappings | `src/components/PrefillEditor.tsx`, `src/components/SourceDialog.tsx` | A draft choice only becomes a mapping when applied. Clear changes one field. The native dialog provides modal focus behavior and supports Escape. |
-| Persist mappings | `src/sources/index.ts` | `loadMappings` and `saveMappings` wrap browser storage and validate what they read back. Replacing this pair with an API call is the only change needed to persist server side. |
+| Persist mappings | `src/mappings/store.ts` | `loadMappings` and `saveMappings` wrap browser storage and validate what they read back. The registry does not import this module, so replacing the pair with an API call is the only change needed to persist server side. |
 
 Global choices are sample references. The editor configures where downstream values should come from. The supplied graph fixture has empty input mappings.
 
@@ -94,7 +97,7 @@ The starter was read after this implementation was written. Where the two differ
 | Stored mapping | Provider ID and option ID; the label is resolved at render time | Caches the display label alongside the IDs |
 | Enabled sources | `VITE_PREFILL_SOURCES` selects and orders providers with no code change | Requires editing `providers/index.ts` |
 | Grouping | By relationship: Direct, Transitive, Global | By form, with a direct or transitive badge |
-| Tests | 40 unit and component tests plus 6 Playwright tests against the running mock server | Unit and component tests |
+| Tests | 40 unit and component tests plus 8 Playwright tests against the running mock server | Unit and component tests |
 
 Two of these are genuine trade-offs rather than improvements. The starter groups by form, which is closer to the screenshot in the brief; grouping by relationship is what makes each relationship independently switchable through configuration, which is what the brief asks for in the sentence about combining data sources. The starter also caches the display label, which costs one lookup but leaves the label stale if the graph changes; resolving at render time shows **Source unavailable** instead.
 
@@ -116,7 +119,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright serves a preview of the production build on port 4173. It checks the mock server before starting, so a server that is not running produces one explanatory error instead of a series of timeouts. Run with the default application configuration for the full suite.
+Playwright builds the project, serves the production bundle on port 4173, and checks the mock server before starting, so a server that is not running produces one explanatory error instead of a series of timeouts. Run with the default application configuration for the full suite.
+
+Every push runs the same checks on GitHub Actions. The browser job clones the mock server at the pinned commit and runs Playwright against it, so the badge above reflects the real suite rather than unit tests alone.
 
 - **Vitest** covers API parsing, shared form definitions, dependency traversal, duplicate and cyclic paths, every combination of the built-in sources, a fourth provider, independent mapping updates, and rejection of corrupt stored mappings.
 - **Component tests** render the picker and the editor with Testing Library. They assert the grouping for Form F, that Form A appears once, that the filter narrows the list, that Apply commits and Cancel discards, that two nodes sharing a definition keep separate mappings, that clearing one field leaves the other alone and returns focus, and that a reload restores saved mappings.
@@ -127,6 +132,6 @@ Playwright serves a preview of the production build on port 4173. It checks the 
 - The picker is a grouped `<select>` with a filter rather than the two-pane searchable list in the brief. The brief notes the UI need not be pretty, and this keeps native keyboard and screen reader behavior for free.
 - Nothing prevents mapping an array field onto a string field. `avantos_type` is available on the schema and would be the place to gate compatible sources.
 - Mappings are held per browser. The supplied mock exposes a graph read endpoint only, so there is no write API to target; `saveMappings` marks where one would go.
-- There is no linter or CI configuration. Type checking runs through `npm run typecheck` and in `npm run build`.
+- There is no linter. Type checking runs through `npm run typecheck` and again inside `npm run build`.
 
 The decisions recorded above are the ones to review, reproduce, and extend in a walkthrough.

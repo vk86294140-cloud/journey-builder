@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { indexIncomingEdges } from '../domain/journey'
 import type { Journey } from '../domain/journey'
-import { loadMappings, saveMappings, updateMapping } from '../sources'
-import type { Mappings, SourceProvider } from '../sources'
+import { loadMappings, saveMappings, updateMapping } from '../mappings/store'
+import type { Mappings } from '../mappings/store'
+import type { SourceProvider } from '../sources'
 import { PrefillEditor } from './PrefillEditor'
 
 export function JourneyEditor({ journey, providers }: {

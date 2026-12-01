@@ -37,7 +37,8 @@ export function SourceDialog({ field, groups, current, onApply, onClose }: {
   const matches = visible.reduce((total, group) => total + group.options.length, 0)
 
   useEffect(() => {
-    const dialog = dialogRef.current!
+    const dialog = dialogRef.current
+    if (!dialog) return
     const trigger = document.activeElement
     dialog.showModal()
     return () => {

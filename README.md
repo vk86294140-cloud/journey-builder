@@ -69,7 +69,7 @@ tests/           unit, component, and shared fixtures
 e2e/             Playwright, against the running mock server
 ```
 
-Nothing in `src/domain` imports React, so the traversal and parsing rules are testable without rendering. Components receive data and callbacks and hold no knowledge of where a source came from.
+Nothing in `src/domain` imports React, so the traversal and parsing rules are testable without rendering. `JourneyEditor` is the only container: it owns the selected form and the mappings, and resolves which sources exist. `PrefillEditor` and `SourceDialog` take ready-made groups, a value and a callback, import types only, and hold no knowledge of providers or graph edges, which is why the dialog can be rendered on its own in a test with hand-built groups.
 
 ## Design and behavior
 

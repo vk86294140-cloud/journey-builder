@@ -1,15 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
-import { getDependencies } from '../domain/journey'
+import { useRef, useState } from 'react'
 import type { Field, JourneyForm } from '../domain/journey'
-import { resolveSource, sourceGroups } from '../sources'
-import type { SourceProvider, SourceRef } from '../sources'
+import { resolveSource } from '../sources'
+import type { SourceGroup, SourceRef } from '../sources'
 import { SourceDialog } from './SourceDialog'
 
-export function PrefillEditor({ form, forms, providers, incoming, mappings, onChange }: {
+export function PrefillEditor({ form, groups, mappings, onChange }: {
   form: JourneyForm
-  forms: readonly JourneyForm[]
-  providers: readonly SourceProvider[]
-  incoming: ReadonlyMap<string, readonly string[]>
+  groups: readonly SourceGroup[]
   mappings: ReadonlyMap<string, SourceRef> | undefined
   onChange: (fieldId: string, source: SourceRef | null) => void
 }) {
@@ -18,11 +15,6 @@ export function PrefillEditor({ form, forms, providers, incoming, mappings, onCh
   // deliberate. Each row registers its own trigger rather than being found by
   // walking the DOM, which would break if the row markup were reordered.
   const triggers = useRef(new Map<string, HTMLButtonElement>())
-  const groups = useMemo(() => sourceGroups(providers, {
-    target: form,
-    forms,
-    dependencies: getDependencies(form.id, incoming),
-  }), [providers, form, forms, incoming])
 
   return (
     <section className="panel editor" aria-labelledby="prefill-title">

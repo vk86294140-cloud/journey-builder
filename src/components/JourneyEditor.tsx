@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { indexIncomingEdges } from '../domain/journey'
+import { getDependencies, indexIncomingEdges } from '../domain/journey'
 import type { Journey } from '../domain/journey'
 import { loadMappings, saveMappings, updateMapping } from '../mappings/store'
 import type { Mappings } from '../mappings/store'
+import { sourceGroups } from '../sources'
 import type { SourceProvider } from '../sources'
 import { PrefillEditor } from './PrefillEditor'
 
@@ -16,6 +17,15 @@ export function JourneyEditor({ journey, providers }: {
   const [mappings, setMappings] = useState<Mappings>(loadMappings)
   const incoming = useMemo(() => indexIncomingEdges(journey.edges), [journey.edges])
   const currentForm = forms.find(form => form.id === formId)
+
+  // The container resolves which sources exist; the editor below only renders them.
+  const groups = useMemo(() => currentForm
+    ? sourceGroups(providers, {
+      target: currentForm,
+      forms,
+      dependencies: getDependencies(currentForm.id, incoming),
+    })
+    : [], [currentForm, forms, providers, incoming])
 
   useEffect(() => {
     saveMappings(mappings)
@@ -39,8 +49,8 @@ export function JourneyEditor({ journey, providers }: {
               ))}
             </ul>
           </nav>
-          <PrefillEditor key={currentForm.id} form={currentForm} forms={forms}
-            providers={providers} incoming={incoming} mappings={mappings.get(currentForm.id)}
+          <PrefillEditor key={currentForm.id} form={currentForm} groups={groups}
+            mappings={mappings.get(currentForm.id)}
             onChange={(fieldId, source) =>
               setMappings(current => updateMapping(current, currentForm.id, fieldId, source))} />
         </div>

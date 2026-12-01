@@ -8,7 +8,7 @@ Written from scratch rather than from the supplied starter project. The differen
 
 ## Run locally
 
-Use Git, Node.js 22.12+ on the Node 22 release line or Node.js 24+, and npm. Ports 3000 and 5173 are used by default.
+Use Git, Node.js 22.15+ on the Node 22 release line or Node.js 24+, and npm. The floor is 22.15 because jsdom reaches zstd decompression in Node’s `zlib`, which earlier 22.x releases do not expose; CI runs that exact version to keep the claim honest. Ports 3000 and 5173 are used by default.
 
 1. Clone the official mock server into a directory beside this repository. Run it in its own terminal.
 

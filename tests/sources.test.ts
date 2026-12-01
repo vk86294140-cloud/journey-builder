@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { configureProviders, registeredProviders, resolveSource, sourceGroups, updateMapping } from '../src/sources'
+import {
+  configureProviders, loadMappings, parseMappings, registeredProviders, resolveSource,
+  saveMappings, serializeMappings, sourceGroups, updateMapping,
+} from '../src/sources'
 import type { Mappings, SourceContext, SourceProvider } from '../src/sources'
 
 const forms = ['a', 'b', 'c', 'd'].map(id => ({
@@ -67,5 +70,45 @@ describe('mapping updates', () => {
     expect(cleared.get('form-a')?.get('name')).toBe(second)
     expect(cleared.get('form-b')?.get('email')).toBe(second)
     expect(updateMapping(cleared, 'form-a', 'name', null).has('form-a')).toBe(false)
+  })
+})
+
+describe('stored mappings', () => {
+  const mappings: Mappings = updateMapping(
+    updateMapping(new Map(), 'form-a', 'email', { providerId: 'direct', optionId: '1' }),
+    'form-b', 'name', { providerId: 'global', optionId: '2' },
+  )
+
+  it('survives a round trip through storage', () => {
+    saveMappings(mappings)
+    expect(loadMappings()).toEqual(mappings)
+  })
+
+  it('starts empty rather than throwing when nothing is stored', () => {
+    expect(loadMappings()).toEqual(new Map())
+  })
+
+  it.each([
+    ['text that is not JSON', 'not json at all'],
+    ['a JSON value that is not a list', '{"form-a":{}}'],
+    ['entries of the wrong shape', '[["form-a",[["email",{"providerId":7}]]]]'],
+    ['a form whose fields all fail validation', '[["form-a",[["email",null]]]]'],
+  ])('discards %s', (_label, raw) => {
+    expect(parseMappings(raw)).toEqual(new Map())
+  })
+
+  it('keeps the valid fields of an entry and drops the rest', () => {
+    const raw = serializeMappings(mappings).replace('"optionId":"2"', '"optionId":2')
+    expect(parseMappings(raw)).toEqual(
+      updateMapping(new Map(), 'form-a', 'email', { providerId: 'direct', optionId: '1' }))
+  })
+
+  it('treats storage that refuses to co-operate as empty instead of failing', () => {
+    const broken = {
+      getItem() { throw new Error('private mode') },
+      setItem() { throw new Error('quota exceeded') },
+    } as unknown as Storage
+    expect(loadMappings(broken)).toEqual(new Map())
+    expect(() => saveMappings(mappings, broken)).not.toThrow()
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getDependencies, indexIncomingEdges, parseJourney } from '../src/journey'
+import { getDependencies, indexIncomingEdges, parseJourney } from '../src/domain/journey'
 
 const graph = {
   name: 'Example journey',

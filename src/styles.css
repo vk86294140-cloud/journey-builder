@@ -77,3 +77,19 @@ dialog select:disabled { color: #56647a; background: #f6f7fb; }
   .field-actions { gap: 4px; }
   .field-actions button { padding-inline: 7px; }
 }
+
+dialog input[type='search'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.75rem;
+  font: inherit;
+  border: 1px solid #c7cbd4;
+  border-radius: 4px;
+}
+
+.match-count {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: #5c6370;
+}

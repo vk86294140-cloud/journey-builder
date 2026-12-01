@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { getDependencies } from '../domain/journey'
 import type { Field, JourneyForm } from '../domain/journey'
 import { resolveSource, sourceGroups } from '../sources'
@@ -14,6 +14,10 @@ export function PrefillEditor({ form, forms, providers, incoming, mappings, onCh
   onChange: (fieldId: string, source: SourceRef | null) => void
 }) {
   const [editing, setEditing] = useState<Field | null>(null)
+  // Clearing a mapping removes the × button, so focus has to land somewhere
+  // deliberate. Each row registers its own trigger rather than being found by
+  // walking the DOM, which would break if the row markup were reordered.
+  const triggers = useRef(new Map<string, HTMLButtonElement>())
   const groups = useMemo(() => sourceGroups(providers, {
     target: form,
     forms,
@@ -44,12 +48,15 @@ export function PrefillEditor({ form, forms, providers, incoming, mappings, onCh
                 </div>
                 <div className="field-actions">
                   <button className="secondary" type="button"
+                    ref={node => {
+                      if (node) triggers.current.set(field.id, node)
+                      else triggers.current.delete(field.id)
+                    }}
                     aria-label={`${action} for ${field.label}`}
                     onClick={() => setEditing(field)}>{action}</button>
                   {ref && <button className="clear" type="button"
-                    aria-label={`Clear source for ${field.label}`} onClick={event => {
-                      const chooseButton = event.currentTarget.previousElementSibling
-                      if (chooseButton instanceof HTMLButtonElement) chooseButton.focus()
+                    aria-label={`Clear source for ${field.label}`} onClick={() => {
+                      triggers.current.get(field.id)?.focus()
                       onChange(field.id, null)
                     }}>×</button>}
                 </div>
